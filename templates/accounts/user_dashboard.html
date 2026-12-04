@@ -2,6 +2,7 @@
 {% block title %}My dashboard · WorthIt{% endblock %}
 {% block content %}
 <div class="page-heading">
+  <p class="eyebrow">User dashboard</p>
   <h1>Hello, {{ user.get_short_name|default:user.username }}.</h1>
   <p class="lead">Welcome to your personal WorthIt space.</p>
 </div>
