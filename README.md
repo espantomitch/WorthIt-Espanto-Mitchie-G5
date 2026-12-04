@@ -77,3 +77,29 @@ For a manual check, add two laptops, preview them side by side, save the compari
 | `docs/` | Project Development 2 completion and Project Development 3 hardening reports |
 
 Create `fix/*`, `hardening/*` and `test/*` work branches from `develop`. Merge each work branch into `develop` through a pull request, then open a release pull request from `develop` into `main`. Keep merged work branches.
+
+## Production deployment
+
+Deployment link and working test passwords will be recorded here after the public
+site has been verified. The demonstration usernames are `worthit_demo_user`
+and `worthit_demo_admin`. The latter has staff dashboard access and no Django
+admin model permissions.
+
+1. Create a Supabase project and copy its **Connect → Session pooler** settings.
+   Use that project's PostgreSQL database for this deployment.
+2. In Render, connect this public GitHub repository and create a Blueprint
+   from `main` using `render.yaml`. Supply the pooler host, database, and
+   username as `DB_HOST`, `DB_NAME`, and `DB_USER`. Enter the database
+   password as `DB_PASSWORD` in Render. The blueprint generates
+   `DJANGO_SECRET_KEY` and defaults to PostgreSQL port 5432 with SSL required.
+3. Supply distinct test-only passwords in `WORTHIT_DEMO_USER_PASSWORD` and
+   `WORTHIT_DEMO_ADMIN_PASSWORD`. The startup script applies migrations and
+   seeds the two accounts, three sample laptops, and one saved comparison
+   before launching Gunicorn. It preserves demo edits across restarts.
+4. Render builds the static assets with `collectstatic`, and WhiteNoise
+   serves them. The generated Render hostname is automatically trusted for
+   host validation and HTTPS form submissions. For a custom domain, also
+   configure `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`.
+5. Verify the public HTTPS homepage and CSS, both demo logins, a saved
+   comparison, and the custom 404. Keep the Render and Supabase projects
+   active through the release of final grades.
